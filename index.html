@@ -583,7 +583,7 @@ select.mod,input.mod{border-color:var(--accent)!important;background:#fff8ec!imp
       <section class="panel"><textarea id="m-notas" class="notas" rows="6" placeholder="Escribe aquí acuerdos, supuestos o promesas adicionales…"></textarea></section>
       <div class="revbar"><span>Con las 4 capas revisadas, el paquete queda listo para la presentación.</span><button data-rev="cot">Marcar capa 4 como revisada</button></div>
       <button class="confirm-big" data-confirm="1">Confirmar oferta</button>
-      <p style="text-align:center;margin-top:18px"><button class="restore" id="restore">Restablecer costeo original</button></p>
+      <p style="text-align:center;margin-top:18px"><button class="restore" id="restore">Volver al plan base de SaleZ Gym</button></p>
     </div>
     <!-- ============ CAPA 5: OFERTA CONFIRMADA ============ -->
     <div id="tab-oferta" hidden>
@@ -755,7 +755,7 @@ const AREA_N={Front:'Equipo front',Back:'Equipo back',Especialista:'Especialista
 const SEN={jr:'Junior',sr:'Senior',ex:'Experto',ma:'Maestro'};
 const TIPO_EX={1:2,2:3,3:4};
 const TOPPINGS=['Coaching 1:1 con líderes','Recruiting System','Sales Playbooks específicos','Funnel Validation','Fractional Head of Sales','Leadership Handoff','Executive Search','IA calibrada o copiloto','Sales Intelligence AI','Sistema de seguimiento','Priorización de leads','Certificación MindsellerZ','Leadership Circle','Libros Ventas Conscientes','Especialista por temática'];
-const KEY='mz-cotizador-v9';
+const KEY='mz-cotizador-base-v10';
 const H=50000;
 let uid=Date.now(); const id=()=>'r'+(uid++).toString(36);
 
@@ -899,7 +899,33 @@ function toItems(rows,medida){
   const nat=c=>String(c).split(/(\d+)/).map(x=>/^\d+$/.test(x)?x.padStart(4,'0'):x).join('');
   return order.sort((a,b)=>nat(a)<nat(b)?-1:nat(a)>nat(b)?1:0).map(k=>{const it=map.get(k);it.nivel=it.lv.con?'con':'off';return it});
 }
-const PRESET=null;
+/* ===================== Plan base SaleZ Gym: punto de partida de toda cotización ===================== */
+function planBase(){
+  const st=base();
+  const F=n=>st.fases.find(f=>f.num===n);
+  const it=(f,cod)=>f.items.find(x=>x.cod===cod);
+  const set=(n,cod,o)=>{const x=it(F(n),cod);Object.assign(x.lv[x.nivel],o);return x};
+  st.meta={...st.meta,cliente:'',oferta:'SaleZ Gym · plan base',final:null,iva:19,margen:40,
+    notas:[
+      'Plan base de SaleZ Gym: las 4 fases en N2 (hecho contigo), Behavior Installation Medium de 12 semanas, para 1 líder y 5 vendedores, en 4 meses.',
+      'Se ajusta según cada caso: vendedores, semanas, niveles por entregable, Fase 0 de dolor específico y bonos.',
+      'Valores de base que conviene confirmar en cada caso: validación del playbook por Alex 2 h, supervisión del líder 6 h, mentalidad SER 3 sesiones, accountability con líderes 6 h y coaching de líderes 6 h.'
+    ].join('\n\n')};
+  st.vars={...st.vars,N:5,L:1,W:12};
+  st.comp={...st.comp,meses:4};
+  /* Fase 0 queda vacía: el dolor específico se agrega en cada caso */
+  it(F(0),'0.1').nivel='off';
+  F(0).nota='Vacía en el plan base. Agrega aquí los entregables a la medida del dolor específico de cada cliente.';
+  set(1,'1.12',{cant:2,pend:false,nota:'Valor de base: 2 h. Confirmar en cada caso.'});
+  set(3,'3.4',{cant:6,pend:false,nota:'Valor de base: 1 h cada 2 semanas durante 12 semanas.'});
+  set(3,'3.10',{cant:3,pend:false,nota:'Valor de base: 1 sesión de mentalidad SER al mes durante 3 meses.'});
+  set(3,'3.11',{cant:6,pend:false,nota:'Valor de base: 30 min a la semana durante 12 semanas.'});
+  set(3,'3.12',{cant:6,pend:false,nota:'Valor de base: 1 h cada 2 semanas durante 12 semanas.'});
+  st.ui={...st.ui,tab:'cot'};
+  return st;
+}
+
+const PRESET=planBase;
 const fresh=()=>PRESET?PRESET():base();
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.fases) S=fresh();
@@ -1474,7 +1500,7 @@ $('#topping').onchange=e=>{const v=e.target.value;if(!v)return;const b=snap();co
 $('#use-min').onclick=()=>{const R=calc();if(isFinite(R.min)){touch(false);S.meta.final=Math.ceil(R.min);update()}};
 $('#use-auto').onclick=()=>{touch(false);S.meta.final=null;update()};
 $('#approve').onclick=()=>{if(S.aprobada){S.ui.tab='oferta';showTab();window.scrollTo({top:0,behavior:'smooth'});return}confirmOffer()};
-$('#restore').onclick=()=>ask('Restablecer costeo original','Se reemplazará la cotización actual por el costeo original.',()=>{S=fresh();init()});
+$('#restore').onclick=()=>ask('Restablecer costeo original','Se reemplazará lo que hayas cambiado por el plan base de SaleZ Gym.',()=>{S=fresh();init()});
 $('#b-go').onclick=()=>$('#summary').scrollIntoView({behavior:'smooth'});
 window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(fitAll,150)});
 

@@ -8,7 +8,7 @@ Es HTML, CSS y JavaScript en un solo archivo por página. No necesita instalar n
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | Cotizador base, en blanco |
+| `index.html` | Cotizador que abre con el plan base de SaleZ Gym: 4 fases en N2, Behavior Installation Medium de 12 semanas, 1 líder y 5 vendedores, 4 meses |
 | `clientes/simplifica.html` | Cotización de Simplifica (Kenny Ramírez) |
 | `clientes/integracion-agricola.html` | Cotización de Integración Agrícola (tope de 30 M con IVA) |
 | `clientes/seitem.html` | Cotización de Seitem (Juan M. Cárdenas y Jhoneider) |
