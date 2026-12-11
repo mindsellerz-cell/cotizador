@@ -262,6 +262,21 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 4px}
 .frases{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .frases span{background:#fdf6e6;border:1px solid #f1dfb4;color:#6b4e0e;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600}
 /* Capa 1 v11: insights, top 3 y promesa */
+.ia-box{display:grid;gap:12px}
+.ia-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ia-row>.f{flex:1 1 220px}
+.ia-box textarea,.ia-box input:not([type=checkbox]):not([type=file]){width:100%;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px 11px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500}
+.ia-file{font-size:13px;font-weight:700;color:var(--muted);display:grid;gap:4px}
+.ia-chk{font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center}
+.ia-chk input{width:18px;height:18px}
+.ia-len{font-size:12px;color:var(--muted)}
+.ia-key{background:#fff8e6;border:1px solid #f1dfb4;border-radius:12px;padding:10px 12px}
+.ia-key p{margin:6px 0 0;font-size:12px;color:#6b4e0e}
+.ia-go{border:none;border-radius:12px;padding:13px 20px;font-weight:800;font-size:15px;background:var(--ink);color:#fff;min-height:46px}
+.ia-go:disabled{opacity:.6}
+.ia-msg{font-size:13px;font-weight:700;color:var(--muted)}
+.ia-msg.bad{color:var(--warn)}.ia-msg.ok{color:#17804b}
+.ia-tag{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:#ece8ff;color:#4b3bb5;white-space:nowrap}
 .top3{display:grid;gap:12px;margin-top:10px}
 @media(min-width:860px){.top3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .t3{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
@@ -500,6 +515,25 @@ select.mod,input.mod{border-color:var(--accent)!important;background:#fff8ec!imp
         <label class="f">Nombre de la oferta<input id="m-oferta" placeholder="SaleZ Gym para…"></label>
         <label class="f">Fecha<input id="m-fecha" type="date"></label>
       </section>
+      <div class="sec"><div><h2>Analizar la llamada con IA</h2><p>Pega la transcripción del diagnóstico o sube el archivo. La IA identifica dolores, deseos y objeciones aunque el cliente no los nombre así, junta lo que dijo de formas distintas, cuenta las veces, saca los verbatims y sugiere la promesa con números. Tú revisas y ajustas.</p></div></div>
+      <section class="panel ia-box">
+        <div class="ia-row">
+          <label class="f">Quién vende en la llamada<input id="ia-vend" placeholder="Alex"></label>
+          <label class="f">Quién es el cliente<input id="ia-cli" placeholder="Ej.: Kenny Ramírez, Simplifica"></label>
+        </div>
+        <label class="f">Transcripción<textarea id="ia-txt" rows="5" placeholder="Pega aquí la transcripción completa (Zoom, Notion, Whisper…)."></textarea></label>
+        <div class="ia-row ia-acts">
+          <label class="ia-file">Subir archivo .txt, .vtt, .srt o .md<input type="file" id="ia-file" accept=".txt,.vtt,.srt,.md,text/plain"></label>
+          <label class="ia-chk"><input type="checkbox" id="ia-repl"> Reemplazar también lo que ya escribí a mano</label>
+          <span id="ia-len" class="ia-len"></span>
+        </div>
+        <div class="ia-key" id="ia-keybox" hidden>
+          <label class="f">Clave de la API de Anthropic (solo fuera de Claude)<input id="ia-key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+          <p>Fuera de Claude la IA se llama con tu clave. Se guarda solo en este navegador; no la uses en computadores compartidos.</p>
+        </div>
+        <div class="ia-row"><button class="ia-go" id="ia-go">Analizar con IA</button><button class="ghost" id="ia-stop" hidden>Detener</button><span class="ia-msg" id="ia-msg"></span></div>
+      </section>
+
       <div class="sec"><div><h2>Punto A → punto B</h2><p>Sale de la transcripción de la conversación de ventas. Usa las palabras del cliente.</p></div></div>
       <section class="panel vj">
         <label class="f">Dónde está hoy el cliente (punto A)<textarea data-vj="hoy" rows="3"></textarea></label>
@@ -1249,6 +1283,96 @@ function renderCot(){
 }
 
 /* ===================== Render: Capa 1, 2 y 3 ===================== */
+/* ---------- Capa 1 · análisis de la llamada con IA ---------- */
+const IA_GUIA=`Eres analista comercial de The MindsellerZ (Ventas Conscientes). Su oferta base es SaleZ Gym para equipos comerciales: Fase 0 dolor específico; Fase 1 Método comercial (playbook); Fase 2 Setup comercial (cultura de alto rendimiento, rutinas y responsables, feedback loop con IA que evalúa llamadas reales); Fase 3 Behavior Installation (gimnasio de ventas: entrenamientos grupales, roleplays, clínicas 1:1 SER + HACER, coaching de mentalidad, formación del líder interno; paquetes Basic "formamos a tu líder", Medium "entrenamos contigo", Pro "tu equipo tiene un sales coach externo"); Fase 4 Optimización. Trabajan el SER (mentalidad, creencias, hábitos de alto rendimiento) y el HACER (estructura, método, tono, IA). Buscan "terreno fértil": líderes y vendedores abiertos al feedback.
+
+Lee la transcripción de una llamada de diagnóstico y saca lo que dijo el CLIENTE (nunca lo que dijo el vendedor):
+- DOLORES: lo que hoy duele o no funciona, aunque no diga "me duele". Ejemplos: rotación, vendedores que no hacen seguimiento, el líder apaga incendios, depende de pocos vendedores, leads que no cierran, ventas mal hechas, el dueño vende todo.
+- DESEOS: a dónde quiere llegar, aunque no diga "deseo". Suelen ser números: pasar de X a Y en facturación, ventas, cierre, equipo; o estados: que el equipo sea autónomo, que el líder lidere, salir de la operación.
+- OBJECIONES: lo que puede frenar la compra, aunque no lo diga como objeción. Ejemplos: tiempo, presupuesto, "lo tengo que consultar", ya probaron capacitaciones y no funcionó, el equipo no tiene tiempo, desconfianza, momento del año.
+Reglas:
+- Una misma idea dicha de formas distintas es UN solo insight. "veces" = cuántos momentos distintos de la llamada la tocó.
+- "titulo": las palabras principales, en el lenguaje del cliente, máximo 12 palabras.
+- "completo": todo lo que dijo sobre esa idea, con contexto (qué pasa, desde cuándo, a quién afecta, cifras), fiel a sus palabras, 2 a 5 frases.
+- "verbatims": frases LITERALES y COMPLETAS del cliente, copiadas de la transcripción, que se entiendan solas (puedes limpiar muletillas como "eh"). Máximo 4 por insight, la más fuerte primero.
+- "impacto": cuánto le cuesta al mes (dolor) o cuánto vale al mes (deseo), en pesos colombianos, SOLO si se puede calcular con cifras dichas en la llamada; si no, null. "impNota": el cálculo, o "No dio cifras".
+- Ordena cada tipo de mayor a menor prioridad (veces, luego impacto). Máximo 6 por tipo.
+- "hoy" (punto A), "meta" (punto B) y "costo" (qué le pasa si sigue igual): 2 a 4 frases con sus palabras y sus cifras.
+- "objetivo": la promesa de transformación, específica en números: qué se mide, de cuánto a cuánto y en cuántos meses. Usa los números de la llamada. Si no dio alguno, propón uno realista para un programa de 3 a 6 meses y dilo en "porque".
+- "eco": "lideres" si quiere desarrollar a sus propios líderes, "sinestructura" si el equipo no está engranado o no hay estructura, "" si no se sabe.
+Responde SOLO con un JSON así:
+{"hoy":"","meta":"","costo":"","eco":"","insights":[{"tipo":"dolor|deseo|objecion","titulo":"","completo":"","veces":1,"impacto":null,"impNota":"","verbatims":[""]}],"objetivo":{"metrica":"","fuente":"","desde":"","hasta":"","plazo":3,"valor":null,"promesa":"","porque":""}}`;
+let iaCtl=null,iaSample;
+const iaHasClaude=()=>!!window.claude;
+async function iaGetSample(){if(iaSample!==undefined)return iaSample;try{iaSample=window.claude?.use?await window.claude.use('sample'):null}catch(e){iaSample=null}return iaSample}
+function iaMsg(t,c){const m=$('#ia-msg');m.className='ia-msg'+(c?' '+c:'');m.textContent=t}
+function iaParse(t){t=String(t||'').trim();const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f)t=f[1];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<0)throw new Error('La respuesta no trae JSON');return JSON.parse(t.slice(a,b+1))}
+async function iaCallAPI(prompt,signal){
+  const key=(localStorage.getItem('mz-ia-key')||'').trim();
+  if(!key)throw {code:'nokey'};
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:16000,messages:[{role:'user',content:prompt}]})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw {code:'api',message:(j.error&&j.error.message)||('HTTP '+r.status)};
+  return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+}
+function iaApply(d){
+  const V=migrateViaje(),repl=$('#ia-repl').checked;
+  const put=(k,v)=>{if(v&&(repl||!String(V[k]||'').trim()))V[k]=String(v)};
+  put('hoy',d.hoy);put('meta',d.meta);put('costo',d.costo);
+  if(d.eco&&(repl||!V.eco))V.eco=d.eco==='lideres'||d.eco==='sinestructura'?d.eco:V.eco;
+  const nuevos=(Array.isArray(d.insights)?d.insights:[]).filter(x=>x&&INS_T[x.tipo]).map(x=>({id:id(),ia:true,tipo:x.tipo,titulo:String(x.titulo||''),completo:String(x.completo||''),veces:Math.max(1,parseInt(x.veces)||1),impacto:+x.impacto>0?+x.impacto:null,impNota:String(x.impNota||''),verbatims:(Array.isArray(x.verbatims)?x.verbatims:[x.verbatims]).filter(Boolean).map(String).join('\n')}));
+  V.insights=V.insights.filter(x=>repl?false:!x.ia&&!/revisar y separar/.test(x.titulo||'')).concat(nuevos);
+  const o=d.objetivo||{};
+  const ob=V.ob;const setOb=(k,v)=>{if(v!=null&&v!==''&&(repl||!String(ob[k]||'').trim()))ob[k]=String(v)};
+  setOb('metrica',o.metrica);setOb('fuente',o.fuente);setOb('desde',o.desde);setOb('hasta',o.hasta);setOb('plazo',o.plazo);setOb('valor',+o.valor>0?Math.round(+o.valor):'');
+  if(o.promesa&&(repl||!/\d/.test(String(V.objetivo||''))))V.objetivo=String(o.promesa);
+  V.obPorque=String(o.porque||'');
+  save();renderViaje();renderCot&&renderCot();update();
+  const n={dolor:0,deseo:0,objecion:0};nuevos.forEach(x=>n[x.tipo]++);
+  return n;
+}
+async function iaRun(){
+  const txt=$('#ia-txt').value.trim();
+  if(txt.length<200){iaMsg('Pega la transcripción completa (o súbela) antes de analizar.','bad');return}
+  const V=migrateViaje();V.trans=txt;V.vend=$('#ia-vend').value;V.cliT=$('#ia-cli').value;save();
+  const prompt=IA_GUIA+`\n\nVendedor (no lo analices): ${$('#ia-vend').value||'Alex'}\nCliente: ${$('#ia-cli').value||S.meta.cliente||'(identifícalo por contexto)'}\n\n<transcripcion>\n`+txt.slice(0,180000)+`\n</transcripcion>`;
+  const go=$('#ia-go'),stop=$('#ia-stop');go.disabled=true;stop.hidden=false;iaCtl=new AbortController();
+  iaMsg('Leyendo la llamada… puede tardar 1 o 2 minutos.');
+  try{
+    let raw;
+    const sm=iaHasClaude()?await iaGetSample():null;
+    if(sm){const r=await sm(prompt,{signal:iaCtl.signal,modelTier:'complex',cache:false,onText:()=>iaMsg('Escribiendo el análisis…')});raw=r.text}
+    else if(iaHasClaude()){throw {code:'not_granted'}}
+    else raw=await iaCallAPI(prompt,iaCtl.signal);
+    const n=iaApply(iaParse(raw));
+    iaMsg(`Listo: ${n.dolor} dolores, ${n.deseo} deseos y ${n.objecion} objeciones. Revisa y ajusta lo marcado como "Sugerido por IA".`,'ok');
+  }catch(e){
+    const c=e&&e.code;
+    iaMsg(c==='cancelled'||(e&&e.name==='AbortError')?'Análisis detenido.':c==='not_granted'||c==='sampling_disabled'?'Claude no tiene permiso para analizar desde esta página. Acepta el permiso cuando lo pida o pídele el análisis en el chat.':c==='rate_limited'?'Llegaste al límite de uso por ahora. Intenta más tarde.':c==='prompt_too_large'?'La transcripción es demasiado larga. Pega solo la parte de la conversación.':c==='nokey'?'Fuera de Claude necesitas tu clave de la API de Anthropic para analizar.':c==='api'?'La API respondió: '+e.message:e instanceof SyntaxError||/JSON/.test(e&&e.message||'')?'La IA respondió en un formato que no pude leer. Vuelve a intentarlo.':'No se pudo analizar: '+((e&&(e.message||e.code))||'error'),'bad');
+  }finally{go.disabled=false;stop.hidden=true;iaCtl=null}
+}
+function renderIA(){
+  const V=migrateViaje();
+  const t=$('#ia-txt');if(document.activeElement!==t&&!t.value&&V.trans)t.value=V.trans;
+  if(document.activeElement!==$('#ia-vend'))$('#ia-vend').value=V.vend??'Alex';
+  if(document.activeElement!==$('#ia-cli'))$('#ia-cli').value=V.cliT??(S.meta.cliente||'');
+  $('#ia-keybox').hidden=iaHasClaude();
+  try{if(!iaHasClaude())$('#ia-key').value=localStorage.getItem('mz-ia-key')||''}catch(e){}
+  $('#ia-len').textContent=t.value?`${Math.round(t.value.length/1000)} mil caracteres`:'';
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#ia-go')){iaRun();return}
+  if(e.target.closest('#ia-stop')){iaCtl&&iaCtl.abort();return}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='ia-txt'){$('#ia-len').textContent=el.value?`${Math.round(el.value.length/1000)} mil caracteres`:'';return}
+  if(el.id==='ia-key'){try{localStorage.setItem('mz-ia-key',el.value.trim())}catch(err){}return}
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='ia-file'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{let s=String(fr.result||'');if(/\.(vtt|srt)$/i.test(el.files[0].name))s=s.replace(/^WEBVTT.*$/m,'').replace(/^\d+\s*$/gm,'').replace(/^[\d:.,]+\s*-->\s*[\d:.,]+.*$/gm,'').replace(/\n{2,}/g,'\n').trim();$('#ia-txt').value=s;$('#ia-len').textContent=`${Math.round(s.length/1000)} mil caracteres`;iaMsg('Archivo cargado: '+el.files[0].name)};fr.readAsText(el.files[0]);el.value=''}
+});
 /* ---------- Capa 1 · insights priorizados y promesa con números ---------- */
 const INS_T={dolor:{n:'Dolores',s:'Dolor',c:'#d64545'},deseo:{n:'Deseos',s:'Deseo',c:'#1f8a5b'},objecion:{n:'Objeciones',s:'Objeción',c:'#c7851a'}};
 function migrateViaje(){
@@ -1273,7 +1397,7 @@ function renderInsights(){
   const box=$('#vj-ins');
   if(box.contains(document.activeElement)&&document.activeElement.dataset.in)return;
   box.innerHTML=Object.entries(INS_T).map(([k,t])=>{const list=insOf(k);return `<div class="ins-grp"><h3><span>${t.n} · ${list.length}</span><button data-insadd="${k}">+ Agregar ${t.s.toLowerCase()}</button></h3>${list.length?list.map((x,i)=>{const pr=prioOf(x,list);const vbs=lines(x.verbatims);return `<div class="ins" style="--ic:${t.c}">
-      <div class="ins-top"><div class="ins-rank">${i+1}</div><div class="ttl"><div class="lbl">Palabras principales del cliente</div><input data-in="${x.id}:titulo" value="${esc(x.titulo||'')}" placeholder="Ej.: los vendedores no hacen seguimiento"></div><span class="prio ${pr}">Prioridad ${pr}</span></div>
+      <div class="ins-top"><div class="ins-rank">${i+1}</div><div class="ttl"><div class="lbl">Palabras principales del cliente</div><input data-in="${x.id}:titulo" value="${esc(x.titulo||'')}" placeholder="Ej.: los vendedores no hacen seguimiento"></div><span class="prio ${pr}">Prioridad ${pr}</span>${x.ia?'<span class="ia-tag">Sugerido por IA</span>':''}</div>
       <div class="ins-meta"><label>Veces que lo dijo<div class="veces"><button data-inv="${x.id}:-1" aria-label="Menos">−</button><input data-in="${x.id}:veces" value="${+x.veces||0}" inputmode="numeric"><button data-inv="${x.id}:1" aria-label="Más">+</button></div></label>${k!=='objecion'?`<label>${k==='dolor'?'Le cuesta al mes (COP)':'Vale al mes (COP)'}<input data-in="${x.id}:impacto" value="${x.impacto?Math.round(x.impacto).toLocaleString('es-CO'):''}" inputmode="decimal" placeholder="Ej.: 10.000.000"></label><label style="flex:1 1 220px">De dónde sale ese valor<input data-in="${x.id}:impNota" value="${esc(x.impNota||'')}" placeholder="Ej.: 4 ventas perdidas al mes × 2,5 M"></label>`:''}</div>
       <div><div class="lbl">Todo lo que dijo sobre esto</div><textarea data-in="${x.id}:completo" rows="3" placeholder="El contexto completo: qué pasa, desde cuándo, a quién afecta, cómo lo vive.">${esc(x.completo||'')}</textarea></div>
       <div><div class="lbl">Verbatims: frases completas y literales, una por línea</div><textarea data-in="${x.id}:verbatims" rows="3" placeholder="Pega la frase completa, tal como la dijo, para que se entienda sola.">${esc(x.verbatims||'')}</textarea>${vbs.length?`<div class="vbs">${vbs.map(v=>`<q>${esc(v.replace(/^["“]|["”]$/g,''))}</q>`).join('')}</div>`:''}</div>
@@ -1288,7 +1412,7 @@ function renderObjetivo(){
   const V=migrateViaje(),o=V.ob;
   $$('[data-ob]').forEach(e=>{if(document.activeElement!==e)e.value=o[e.dataset.ob]||''});
   const falt=[];if(!o.metrica)falt.push('qué se mide');if(!hasNum(o.desde))falt.push('el número de hoy');if(!hasNum(o.hasta))falt.push('el número de la meta');if(!hasNum(o.plazo))falt.push('el plazo');if(!hasNum(V.objetivo))falt.push('números en la promesa');
-  const c=$('#ob-check');c.className='ob-check '+(falt.length?'bad':'ok');c.textContent=falt.length?'Falta: '+falt.join(', ')+'.':'✓ La promesa es específica en números.';
+  const c=$('#ob-check');c.className='ob-check '+(falt.length?'bad':'ok');c.textContent=(falt.length?'Falta: '+falt.join(', ')+'.':'✓ La promesa es específica en números.')+(V.obPorque?' IA: '+V.obPorque:'');
   $('#ob-badge').textContent=falt.length?'Sin números completos':'Promesa lista';
 }
 document.addEventListener('input',e=>{
@@ -1311,7 +1435,7 @@ document.addEventListener('click',e=>{
 function renderViaje(){
   $$('[data-vj]').forEach(e=>{if(document.activeElement!==e)e.value=S.viaje[e.dataset.vj]||''});
   $('#vj-eco').value=S.viaje.eco||'';
-  renderInsights(); renderObjetivo();
+  renderIA(); renderInsights(); renderObjetivo();
   const rec=recoFor(), box=$('#reco');
   box.hidden=!rec; if(rec) box.innerHTML=`<span>${esc(rec.t)}</span><button data-act="applyreco">Aplicar a Behavior Installation (${LVS[rec.k]})</button>`;
 }
@@ -1579,7 +1703,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target, fld=el.dataset.fld;
-  if(el.closest('#tab-pres,#tab-oferta')||el.dataset.in||el.dataset.ob)return;
+  if(el.closest('#tab-pres,#tab-oferta,.ia-box')||el.dataset.in||el.dataset.ob)return;
   const fs=focusSnap&&focusSnap.el===el?focusSnap:{val:'',b:snap(),label:describe(el)};
   if(fld==='rol'||fld==='sen'||fld==='perfil'){const {row}=target(el);row[fld]=el.value;if(fld==='rol'){const L=S.roles[row.rol];row.sen=L?.sen||ROLES[row.rol].sen||'sr';row.perfil=L?.perfil||ROLES[row.rol].p||''}}
   else if(el.dataset.rolsen){const rol=el.dataset.rolsen,val=el.value;if(val==='mix')return;allRows().forEach(x=>{if(x.rol===rol)x.sen=val})}
