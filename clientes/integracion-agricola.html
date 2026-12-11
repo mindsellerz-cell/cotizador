@@ -261,6 +261,44 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 4px}
 .reco button{border:none;background:var(--para);color:#fff;border-radius:9px;padding:8px 11px;font-weight:800;font-size:12px}
 .frases{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .frases span{background:#fdf6e6;border:1px solid #f1dfb4;color:#6b4e0e;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600}
+/* Capa 1 v11: insights, top 3 y promesa */
+.top3{display:grid;gap:12px;margin-top:10px}
+@media(min-width:860px){.top3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.t3{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.t3 h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.t3 h3 i{width:10px;height:10px;border-radius:99px;display:inline-block}
+.t3 ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.t3 li{font-size:14px;line-height:1.4}
+.t3 li b{display:block}
+.t3 li small{color:var(--muted);font-size:12px}
+.t3 .vb{font-style:italic;color:#5a5560;font-size:13px;margin-top:2px}
+.t3 .none{color:var(--muted);font-size:13px}
+.ins-grp{margin-top:14px}
+.ins-grp>h3{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ins-grp>h3 button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;min-height:40px}
+.ins{background:#fff;border:1px solid var(--line);border-left:5px solid var(--ic);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:grid;gap:10px}
+.ins-top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.ins-rank{flex:none;width:30px;height:30px;border-radius:9px;background:var(--ic);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ins-top .ttl{flex:1 1 240px}
+.ins-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.ins-meta label{font-size:11px;font-weight:800;color:var(--muted);display:grid;gap:4px}
+.ins-meta input{width:150px}
+.veces{display:flex;align-items:center;gap:4px}
+.veces button{width:36px;height:36px;border:1px solid var(--line);background:var(--soft);border-radius:9px;font-weight:800;font-size:16px}
+.veces input{width:52px!important;text-align:center}
+.prio{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.prio.alta{background:#fde2e2;color:#9b1c1c}.prio.media{background:#fff1d6;color:#8a5a00}.prio.baja{background:#ececf1;color:#55525e}
+.ins textarea,.ins input{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 10px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500}
+.ins .ttl input{font-weight:800;font-size:15px}
+.ins .lbl{font-size:11px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.ins .vbs{display:grid;gap:6px;margin-top:6px}
+.ins .vbs q{display:block;background:#fdf6e6;border:1px solid #f1dfb4;color:#5b430c;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.45;font-style:italic}
+.ins .del{border:none;background:none;color:var(--muted);font-weight:700;font-size:12px;text-decoration:underline;justify-self:start;padding:6px 0}
+.ins-empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px;color:var(--muted);font-size:13px}
+.ob-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ob-check{font-size:13px;font-weight:700;text-transform:none;letter-spacing:0}
+.ob-row button,.vj .ob-row{text-transform:none;letter-spacing:0}
+.ob-check.ok{color:#17804b}.ob-check.bad{color:var(--warn)}
 /* Capa 2 */
 .exp-ph{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;border-left:5px solid var(--lvc,var(--ink))}
 .exp-ph h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
@@ -466,10 +504,26 @@ select.mod,input.mod{border-color:var(--accent)!important;background:#fff8ec!imp
       <section class="panel vj">
         <label class="f">Dónde está hoy el cliente (punto A)<textarea data-vj="hoy" rows="3"></textarea></label>
         <label class="f">Dónde quiere llegar (punto B)<textarea data-vj="meta" rows="3"></textarea></label>
-        <label class="f">Principales dolores<textarea data-vj="dolores" rows="3"></textarea></label>
-        <label class="f">Qué le pasa si sigue igual (costo de no actuar)<textarea data-vj="costo" rows="3"></textarea></label>
-        <label class="f wide">Objetivo de la transformación<textarea data-vj="objetivo" rows="2"></textarea></label>
-        <label class="f wide">Frases clave del cliente (una por línea, literales)<textarea data-vj="frases" rows="3" placeholder='Ej.: que los productores sepan contar el cuento'></textarea><div class="frases" id="frases"></div></label>
+        <label class="f wide">Qué le pasa si sigue igual (costo de no actuar)<textarea data-vj="costo" rows="3"></textarea></label>
+      </section>
+
+      <div class="sec"><div><h2>Los 3 principales</h2><p>Dolores, deseos y objeciones ordenados por prioridad: primero las veces que lo dijo y luego cuánto le cuesta.</p></div></div>
+      <div class="top3" id="vj-top3"></div>
+
+      <div class="sec"><div><h2>Insights del cliente</h2><p>Un insight por idea. Si el cliente dice lo mismo de formas distintas, es un solo insight: suma las veces y pega cada forma como verbatim completo.</p></div></div>
+      <div id="vj-ins"></div>
+
+      <div class="sec"><div><h2>Objetivo de transformación · la promesa</h2><p>Tiene que ser específico en números: qué se mide, de cuánto a cuánto y en cuánto tiempo.</p></div><div class="amt" id="ob-badge"></div></div>
+      <section class="panel vj">
+        <label class="f">Qué se mide<input data-ob="metrica" placeholder="Ej.: tasa de cierre de leads de marketing"></label>
+        <label class="f">Cómo se mide o fuente<input data-ob="fuente" placeholder="Ej.: CRM, ventas mensuales"></label>
+        <label class="f">Hoy (punto A)<input data-ob="desde" placeholder="Ej.: 5 %"></label>
+        <label class="f">Meta (punto B)<input data-ob="hasta" placeholder="Ej.: 15 %"></label>
+        <label class="f">Plazo en meses<input data-ob="plazo" inputmode="decimal" placeholder="Ej.: 3"></label>
+        <label class="f">Impacto económico esperado (COP al mes)<input data-ob="valor" inputmode="decimal" placeholder="Ej.: 20.000.000"></label>
+        <label class="f wide">La promesa, en una frase<textarea data-vj="objetivo" rows="2" placeholder="Ej.: Pasar la tasa de cierre de leads de marketing de 5 % a 15 % en 3 meses."></textarea>
+          <div class="ob-row"><button class="ghost" id="ob-auto">Armar la promesa con los números</button><span class="ob-check" id="ob-check"></span></div>
+        </label>
         <label class="f wide">Ecosistema del cliente (para recomendar el paquete de Behavior Installation)
           <select id="vj-eco"><option value="">Sin definir</option><option value="lideres">Quiere desarrollar a sus propios líderes</option><option value="sinestructura">Poca estructura: el equipo no está engranado</option></select>
           <div class="reco" id="reco" hidden></div>
@@ -1194,10 +1248,69 @@ function renderCot(){
 }
 
 /* ===================== Render: Capa 1, 2 y 3 ===================== */
+/* ---------- Capa 1 · insights priorizados y promesa con números ---------- */
+const INS_T={dolor:{n:'Dolores',s:'Dolor',c:'#d64545'},deseo:{n:'Deseos',s:'Deseo',c:'#1f8a5b'},objecion:{n:'Objeciones',s:'Objeción',c:'#c7851a'}};
+function migrateViaje(){
+  const V=S.viaje=S.viaje||{};
+  if(!Array.isArray(V.insights)){
+    V.insights=[];
+    if((V.dolores||'').trim()||(V.frases||'').trim())V.insights.push({id:id(),tipo:'dolor',titulo:'Dolores principales (revisar y separar)',completo:V.dolores||'',veces:1,impacto:null,impNota:'',verbatims:V.frases||''});
+  }
+  V.ob=V.ob||{metrica:'',fuente:'',desde:'',hasta:'',plazo:'',valor:''};
+  return V;
+}
+const insScore=x=>(+x.veces||0)*1e12+(+x.impacto||0);
+function insOf(t){return migrateViaje().insights.filter(x=>x.tipo===t).sort((a,b)=>insScore(b)-insScore(a))}
+function topIns(t){return insOf(t).filter(x=>(x.titulo||x.completo||x.verbatims||'').trim()).slice(0,3)}
+function prioOf(x,list){const i=list.indexOf(x),v=+x.veces||0;return v>=3||(i===0&&v>=2)?'alta':v>=2||i<3?'media':'baja'}
+function renderTop3(){
+  migrateViaje();$('#vj-top3').innerHTML=Object.entries(INS_T).map(([k,t])=>{const top=topIns(k);return `<div class="t3"><h3><i style="background:${t.c}"></i>${t.n}</h3>${top.length?`<ol>${top.map(x=>{const vb=lines(x.verbatims)[0];return `<li><b>${esc(x.titulo||'Sin título')}</b><small>${+x.veces||0} ${+x.veces===1?'vez':'veces'}${x.impacto?' · ~'+money(x.impacto)+' al mes':''}</small>${vb?`<div class="vb">“${esc(short(vb.replace(/^["“]|["”]$/g,''),160))}”</div>`:''}</li>`}).join('')}</ol>`:`<div class="none">Aún no hay ${t.n.toLowerCase()}.</div>`}</div>`}).join('');
+}
+function renderInsights(){
+  migrateViaje();
+  renderTop3();
+  const box=$('#vj-ins');
+  if(box.contains(document.activeElement)&&document.activeElement.dataset.in)return;
+  box.innerHTML=Object.entries(INS_T).map(([k,t])=>{const list=insOf(k);return `<div class="ins-grp"><h3><span>${t.n} · ${list.length}</span><button data-insadd="${k}">+ Agregar ${t.s.toLowerCase()}</button></h3>${list.length?list.map((x,i)=>{const pr=prioOf(x,list);const vbs=lines(x.verbatims);return `<div class="ins" style="--ic:${t.c}">
+      <div class="ins-top"><div class="ins-rank">${i+1}</div><div class="ttl"><div class="lbl">Palabras principales del cliente</div><input data-in="${x.id}:titulo" value="${esc(x.titulo||'')}" placeholder="Ej.: los vendedores no hacen seguimiento"></div><span class="prio ${pr}">Prioridad ${pr}</span></div>
+      <div class="ins-meta"><label>Veces que lo dijo<div class="veces"><button data-inv="${x.id}:-1" aria-label="Menos">−</button><input data-in="${x.id}:veces" value="${+x.veces||0}" inputmode="numeric"><button data-inv="${x.id}:1" aria-label="Más">+</button></div></label>${k!=='objecion'?`<label>${k==='dolor'?'Le cuesta al mes (COP)':'Vale al mes (COP)'}<input data-in="${x.id}:impacto" value="${x.impacto?Math.round(x.impacto).toLocaleString('es-CO'):''}" inputmode="decimal" placeholder="Ej.: 10.000.000"></label><label style="flex:1 1 220px">De dónde sale ese valor<input data-in="${x.id}:impNota" value="${esc(x.impNota||'')}" placeholder="Ej.: 4 ventas perdidas al mes × 2,5 M"></label>`:''}</div>
+      <div><div class="lbl">Todo lo que dijo sobre esto</div><textarea data-in="${x.id}:completo" rows="3" placeholder="El contexto completo: qué pasa, desde cuándo, a quién afecta, cómo lo vive.">${esc(x.completo||'')}</textarea></div>
+      <div><div class="lbl">Verbatims: frases completas y literales, una por línea</div><textarea data-in="${x.id}:verbatims" rows="3" placeholder="Pega la frase completa, tal como la dijo, para que se entienda sola.">${esc(x.verbatims||'')}</textarea>${vbs.length?`<div class="vbs">${vbs.map(v=>`<q>${esc(v.replace(/^["“]|["”]$/g,''))}</q>`).join('')}</div>`:''}</div>
+      <button class="del" data-indel="${x.id}">Quitar este insight</button>
+    </div>`}).join(''):`<div class="ins-empty">Sin ${t.n.toLowerCase()} todavía.</div>`}</div>`}).join('');
+  fitAll();
+}
+const hasNum=s=>/\d/.test(String(s||''));
+const parseCOP=s=>{const n=+String(s??'').replace(/[^\d,]/g,'').replace(',','.');return n>0?n:null};
+function promesaAuto(){const o=migrateViaje().ob;if(!o.metrica&&!o.hasta)return '';return `Pasar ${o.metrica||'el indicador'} de ${o.desde||'—'} a ${o.hasta||'—'} en ${o.plazo||'—'} mes${String(o.plazo)==='1'?'':'es'}${o.valor?`, con un impacto de ${plainMoney(parseCOP(o.valor))} al mes`:''}.`}
+function renderObjetivo(){
+  const V=migrateViaje(),o=V.ob;
+  $$('[data-ob]').forEach(e=>{if(document.activeElement!==e)e.value=o[e.dataset.ob]||''});
+  const falt=[];if(!o.metrica)falt.push('qué se mide');if(!hasNum(o.desde))falt.push('el número de hoy');if(!hasNum(o.hasta))falt.push('el número de la meta');if(!hasNum(o.plazo))falt.push('el plazo');if(!hasNum(V.objetivo))falt.push('números en la promesa');
+  const c=$('#ob-check');c.className='ob-check '+(falt.length?'bad':'ok');c.textContent=falt.length?'Falta: '+falt.join(', ')+'.':'✓ La promesa es específica en números.';
+  $('#ob-badge').textContent=falt.length?'Sin números completos':'Promesa lista';
+}
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.in){const [iid,f]=el.dataset.in.split(':');const x=migrateViaje().insights.find(y=>y.id===iid);if(!x)return;
+    x[f]=f==='veces'?Math.max(0,parseInt(el.value)||0):f==='impacto'?parseCOP(el.value):el.value;save();
+    if(f==='verbatims'){const q=el.parentElement.querySelector('.vbs');const vbs=lines(el.value);const h=vbs.map(v=>`<q>${esc(v.replace(/^["“]|["”]$/g,''))}</q>`).join('');if(q)q.innerHTML=h;else if(h)el.insertAdjacentHTML('afterend',`<div class="vbs">${h}</div>`)}
+    renderTop3();return}
+  if(el.dataset.ob){migrateViaje().ob[el.dataset.ob]=el.value;save();renderObjetivo();return}
+  if(el.dataset.vj==='objetivo')renderObjetivo();
+});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.in&&['veces','impacto'].includes(e.target.dataset.in.split(':')[1]))setTimeout(()=>{if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.in))renderInsights()},0)});
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const a=t.closest('[data-insadd]');if(a){const x={id:id(),tipo:a.dataset.insadd,titulo:'',completo:'',veces:1,impacto:null,impNota:'',verbatims:''};migrateViaje().insights.push(x);save();renderInsights();const inp=document.querySelector(`[data-in="${x.id}:titulo"]`);inp&&inp.focus();return}
+  const d=t.closest('[data-indel]');if(d){const V=migrateViaje();V.insights=V.insights.filter(x=>x.id!==d.dataset.indel);save();renderInsights();return}
+  const v=t.closest('[data-inv]');if(v){const [iid,dv]=v.dataset.inv.split(':');const x=migrateViaje().insights.find(y=>y.id===iid);if(x){x.veces=Math.max(0,(+x.veces||0)+(+dv));save();renderInsights()}return}
+  if(t.closest('#ob-auto')){const V=migrateViaje(),s=promesaAuto();if(s){V.objetivo=s;save();renderViaje()}return}
+});
 function renderViaje(){
   $$('[data-vj]').forEach(e=>{if(document.activeElement!==e)e.value=S.viaje[e.dataset.vj]||''});
   $('#vj-eco').value=S.viaje.eco||'';
-  $('#frases').innerHTML=(S.viaje.frases||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>`<span>“${esc(x.replace(/^["“]|["”]$/g,''))}”</span>`).join('');
+  renderInsights(); renderObjetivo();
   const rec=recoFor(), box=$('#reco');
   box.hidden=!rec; if(rec) box.innerHTML=`<span>${esc(rec.t)}</span><button data-act="applyreco">Aplicar a Behavior Installation (${LVS[rec.k]})</button>`;
 }
@@ -1465,7 +1578,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const el=e.target, fld=el.dataset.fld;
-  if(el.closest('#tab-pres,#tab-oferta'))return;
+  if(el.closest('#tab-pres,#tab-oferta')||el.dataset.in||el.dataset.ob)return;
   const fs=focusSnap&&focusSnap.el===el?focusSnap:{val:'',b:snap(),label:describe(el)};
   if(fld==='rol'||fld==='sen'||fld==='perfil'){const {row}=target(el);row[fld]=el.value;if(fld==='rol'){const L=S.roles[row.rol];row.sen=L?.sen||ROLES[row.rol].sen||'sr';row.perfil=L?.perfil||ROLES[row.rol].p||''}}
   else if(el.dataset.rolsen){const rol=el.dataset.rolsen,val=el.value;if(val==='mix')return;allRows().forEach(x=>{if(x.rol===rol)x.sen=val})}
@@ -1587,7 +1700,8 @@ const SLIDES=[
   {k:'portada',n:'Portada',on:true},
   {k:'impacto',n:'Nuestro impacto en datos',on:true},
   {k:'actual',n:'Del modelo actual al futuro',on:true},
-  {k:'costo',n:'Lo que cuesta seguir igual',on:true},
+  {k:'costo',n:'Los 3 dolores principales',on:true},
+  {k:'deseos',n:'Los 3 deseos principales',on:true},
   {k:'objetivo',n:'El objetivo a construir',on:true},
   {k:'solucion',n:'La solución: fases y meses',on:true},
   {k:'fases',n:'Qué entregamos (una por fase)',on:true},
@@ -1715,8 +1829,9 @@ function slides(){
   add('portada',()=>`<div class="sl dark">${DECO(p.c2)}${lg}<div class="k">The MindsellerZ × ${esc(cli)}</div><div style="margin-top:auto;max-width:760px"><div style="font-size:76px;font-weight:800;letter-spacing:-2px;line-height:1">${esc(tit)}</div><div style="font-size:32px;font-weight:600;line-height:1.25;margin-top:22px">${lines(p.promesa||'Un método comercial.\nUn equipo que lo ejecuta.').map(esc).join('<br>')}</div><div style="margin-top:34px;font-size:15px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:${p.c2}">Propuesta de transformación comercial${p.dueno?' · para '+esc(p.dueno):''}</div><div style="margin-top:8px;font-size:17px;color:rgba(255,255,255,.75)">${resumen}</div></div></div>`);
   add('impacto',()=>`<div class="sl dark">${DECO(p.c2)}<div class="k">Nuestro impacto en datos</div><h2>Ventas Conscientes: la metodología</h2><div class="grid" style="grid-template-columns:1fr 1fr;gap:34px 50px;margin-top:30px;max-width:860px">${[['USD 15 M','cerrados por nuestros estudiantes con la metodología'],['+50.000','empresarios y vendedores entrenados, presencial y virtual'],['15 % a 30 %','más productividad: citas calificadas, emails y chats respondidos'],['~400','empresas impactadas en más de 13 países']].map(([a,b])=>`<div><div class="big">${a}</div><div style="font-size:19px;margin-top:8px;color:rgba(255,255,255,.85);line-height:1.35">${b}</div></div>`).join('')}</div><div style="margin-top:auto;font-size:16px;color:rgba(255,255,255,.7)">Libro "Ventas conscientes" · Bloomberg Línea, Portafolio, El Espectador</div>${pie()}</div>`);
   add('actual',()=>`<div class="sl"><div class="k">El cambio que queremos construir</div><h2>Del modelo actual al modelo futuro</h2><p class="sub">${esc(cli)} hoy, y a dónde queremos llevarlo.</p><div class="grid" style="grid-template-columns:1fr 1fr"><div class="card"><span class="tag">Hoy</span><p style="margin-top:12px;font-size:18px">${esc(V.hoy||'Completa el punto A en la capa 1.')}</p></div><div class="card"><span class="tag ac">Futuro</span><p style="margin-top:12px;font-size:18px">${esc(V.meta||'Completa el punto B en la capa 1.')}</p></div></div>${pie()}</div>`);
-  add('costo',()=>{const fr=lines(V.frases).slice(0,3);return `<div class="sl"><div class="k">El reto comercial</div><h2>Lo que te está costando seguir igual</h2><div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px"><div class="card"><h4>Los dolores de hoy</h4><p style="font-size:17px">${esc(V.dolores||'Completa los dolores en la capa 1.')}</p></div><div class="card"><h4>Si nada cambia</h4><p style="font-size:17px">${esc(V.costo||'Completa el costo de no actuar en la capa 1.')}</p></div></div>${fr.length?`<div class="grid" style="margin-top:16px;grid-template-columns:repeat(${fr.length},1fr)">${fr.map(f=>`<div class="quote">"${esc(f)}"</div>`).join('')}</div>`:''}${pie()}</div>`});
-  add('objetivo',()=>`<div class="sl"><div class="k">El objetivo</div><h2>Lo que vamos a construir juntos</h2><div class="card" style="margin-top:20px;padding:34px 38px"><p style="font-size:28px;line-height:1.35;color:${p.c1};font-weight:700">${esc(V.objetivo||'Completa el objetivo en la capa 1.')}</p></div><div class="band">Resultado buscado: <b>${esc(V.meta?short(V.meta,140):'más consistencia comercial y mejores cierres')}</b></div>${pie()}</div>`);
+  add('costo',()=>{const td=topIns('dolor');return `<div class="sl"><div class="k">El reto comercial</div><h2>Lo que te está costando seguir igual</h2><div class="grid" style="grid-template-columns:repeat(${Math.max(1,td.length)},1fr);margin-top:10px">${td.length?td.map((x,i)=>`<div class="card"><div class="row" style="margin-bottom:8px"><div class="num">${i+1}</div><h4 style="margin:6px 0 0">${esc(short(x.titulo||'Dolor',70))}</h4></div>${lines(x.verbatims)[0]?`<p style="font-style:italic;font-size:16px">"${esc(short(lines(x.verbatims)[0].replace(/^["“]|["”]$/g,''),190))}"</p>`:`<p>${esc(short(x.completo||'',190))}</p>`}${x.impacto?`<p style="margin-top:10px;font-weight:800;color:${p.c1}">Le cuesta ~${money(x.impacto)} al mes</p>`:''}</div>`).join(''):`<div class="card"><p>Completa los insights de dolor en la capa 1.</p></div>`}</div>${V.costo?`<div class="band">Si nada cambia: <b>${esc(short(V.costo,170))}</b></div>`:''}${pie()}</div>`});
+  add('deseos',()=>{const td=topIns('deseo');if(!td.length)return [];return `<div class="sl"><div class="k">Lo que quieren lograr</div><h2>Lo que más quieren</h2><div class="grid" style="grid-template-columns:repeat(${td.length},1fr);margin-top:10px">${td.map((x,i)=>`<div class="card"><div class="row" style="margin-bottom:8px"><div class="num">${i+1}</div><h4 style="margin:6px 0 0">${esc(short(x.titulo||'Deseo',70))}</h4></div>${lines(x.verbatims)[0]?`<p style="font-style:italic;font-size:16px">"${esc(short(lines(x.verbatims)[0].replace(/^["“]|["”]$/g,''),190))}"</p>`:`<p>${esc(short(x.completo||'',190))}</p>`}</div>`).join('')}</div>${pie()}</div>`});
+  add('objetivo',()=>{const o=V.ob||{};const nums=o.desde||o.hasta||o.plazo;return `<div class="sl"><div class="k">La promesa</div><h2>El objetivo de la transformación</h2><div class="card" style="margin-top:16px;padding:30px 36px"><p style="font-size:28px;line-height:1.35;color:${p.c1};font-weight:700">${esc(V.objetivo||promesaAuto()||'Completa el objetivo en la capa 1.')}</p></div>${nums?`<div class="grid" style="grid-template-columns:repeat(${o.valor?4:3},1fr);margin-top:16px">${[['Hoy',o.desde],['Meta',o.hasta],['Plazo',o.plazo?o.plazo+' mes'+(String(o.plazo)==='1'?'':'es'):''],...(o.valor?[['Impacto al mes',money(parseCOP(o.valor))]]:[])].map(([a,b])=>`<div class="lvl" style="text-align:center"><span style="font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#8a8794">${a}</span><b style="font-size:38px">${esc(b||'—')}</b></div>`).join('')}</div>`:''}${o.metrica?`<p style="margin:14px 0 0;color:#6d6a78;font-size:15px">Se mide: ${esc(o.metrica)}${o.fuente?' · fuente: '+esc(o.fuente):''}</p>`:''}${pie()}</div>`});
   add('solucion',()=>{const M=meses;return `<div class="sl"><div class="k">La solución</div><h2>${esc(tit)} en ${M} mes${M===1?'':'es'}</h2><p class="sub">${fases.length} fases que se solapan: primero construimos el método y luego instalamos los hábitos.</p><div class="mh"><div></div><div>${Array.from({length:M},(_,i)=>`<span>Mes ${i+1}</span>`).join('')}</div></div><div class="gantt">${fases.map((f,i)=>`<div class="gr"><div class="nm">${esc(f.nombre)}<small>${f.num!=null?'Fase '+f.num:''}</small></div><div class="gt"><div class="gb${i%2?' ac':''}" style="left:${((f.mi||1)-1)/M*100}%;width:calc(${((f.mf||1)-(f.mi||1)+1)/M*100}% - 4px)">Mes ${f.mi||1}${(f.mf||1)>(f.mi||1)?'–'+f.mf:''}</div></div></div>`).join('')}</div>${pie()}</div>`});
   add('fases',()=>fases.flatMap(f=>{const its=itemsOf(f).filter(activeRow);const np=Math.ceil(its.length/10)||1,per=Math.ceil(its.length/np);const ch=[];for(let i=0;i<its.length;i+=per)ch.push(its.slice(i,i+per));
     return ch.map((c,ci)=>`<div class="sl"><div class="k">Qué entregamos${ch.length>1?` · parte ${ci+1} de ${ch.length}`:''}</div><h2>${f.num!=null?'Fase '+f.num+' · ':''}${esc(f.nombre)}</h2><p class="sub">${esc(f.num===0||f.medida?`Entregables a la medida para resolver el dolor puntual de ${cli}.`:(f.desc||''))}</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">${c.map((it,j)=>{const row=activeRow(it);return `<div class="card row" style="padding:14px 16px"><div class="num">${ci*per+j+1}</div><div><h4 style="font-size:17px;margin:0 0 3px">${esc(short(row.nombre||'',170))}</h4><p style="font-size:13px;color:#7a7786">${LV[it.nivel].split(' · ')[1]}</p></div></div>`}).join('')}</div>${pie()}</div>`)}));
