@@ -27,6 +27,15 @@ a{color:var(--blue);font-weight:700}
 .muted{color:var(--muted);font-size:14px}
 .money{font-family:var(--mono);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.gapk{display:grid;gap:10px}
+@media(min-width:760px){.gapk{grid-template-columns:1.3fr 1fr 1fr}}
+.gapk>div{border:1px solid var(--line,#e4e0d8);border-radius:14px;padding:12px 14px;background:#fff;display:grid;gap:3px}
+.gapk>div span{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#6d6a73}
+.gapk>div b{font-size:24px;letter-spacing:-.4px}
+.gapk>div small{font-size:12px;color:#6d6a73}
+.gapk>.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.gapk>.main span,.gapk>.main small{color:#c9c5d2}
+.gapk>.main b{color:var(--gold);font-size:30px}
 </style>
 </head>
 <body>
@@ -248,7 +257,7 @@ let seeded=false;
 function seedLocal(){
  if(seeded)return;seeded=true;
  let has=false;try{has=!!localStorage.getItem(LK)}catch(e){}
- if(has||S.casos.length)return;
+ if(has||S.casos.length){fetch('datos.json').then(r=>r.ok?r.json():null).then(d=>{if(!d||!Array.isArray(d.llamadas))return;let n=0;d.llamadas.forEach(x=>{const g=x.informe&&x.informe.gap;if(!g)return;const l=S.llamadas.find(y=>y.id===x.id);if(l&&l.informe&&l.informe.insights&&!l.informe.gap){l.informe={...l.informe,gap:g};n++}});if(n){saveLocal();render();toast('GAP financiero agregado a '+n+' informe'+(n===1?'':'s'))}}).catch(()=>{});return}
  fetch('datos.json').then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.casos)&&!S.casos.length){S.casos=d.casos;S.llamadas=d.llamadas||[];S.cots=d.cots||[];saveLocal();render();toast('Datos iniciales cargados')}}).catch(()=>{});
 }
 loadLocal();
@@ -401,10 +410,25 @@ function vCall(l,n){
  ${l.transcripcion?`<details><summary>Ver transcripción</summary><pre class="tr">${esc(l.transcripcion.slice(0,20000))}${l.transcripcion.length>20000?'\n…':''}</pre></details>`:''}</div></article>`;
 }
 const lista=a=>a&&a.length?`<ul style="margin:0;padding-left:20px">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="muted" style="margin:0">—</p>';
+const fmtM=n=>{if(!n)return '—';const m=n/1e6;return '$'+(Math.abs(m)>=100?Math.round(m).toLocaleString('es-CO'):m.toLocaleString('es-CO',{maximumFractionDigits:1}))+' M'};
+function vGap(g){
+ if(!g||typeof g!=='object')return `<div class="sec"><h4>GAP financiero</h4><p class="muted" style="margin:0">Este informe es anterior al GAP financiero. Vuelve a generar el informe para calcularlo.</p></div>`;
+ const a=+g.actual>0?+g.actual:null,m=+g.meta>0?+g.meta:null,e=+g.estable>0?+g.estable:null,p=+g.pensando>0?+g.pensando:null;
+ const br=a!=null&&m!=null?m-a:null,per=br>0&&p?br*p:null;
+ const falt=[];if(a==null)falt.push('¿Cuánto estás vendiendo hoy, en promedio al mes?');if(!e)falt.push('¿Hace cuánto vendes más o menos eso?');if(m==null)falt.push('¿A cuánto te gustaría escalar al mes?');if(!p)falt.push('¿Hace cuánto estás pensando llegar allá?');
+ (Array.isArray(g.faltan)?g.faltan:[]).forEach(q=>{if(q&&!falt.some(f=>f.slice(0,18).toLowerCase()===String(q).slice(0,18).toLowerCase()))falt.push(q)});
+ const row=(n,t,v,vb)=>`<tr><td class="ic-num">${n}</td><td>${t}</td><td><b>${esc(v)}</b>${vb?`<q style="display:block;margin-top:4px">${esc(vb)}</q>`:''}</td></tr>`;
+ return `<div class="sec"><h4>GAP financiero · el dolor en pesos</h4>
+ <div class="gapk"><div class="main"><span>Ingresos perdidos</span><b>${per?esc(fmtM(per)):'—'}</b><small>${per?`(${esc(fmtM(m))} − ${esc(fmtM(a))}) × ${esc(p)} meses`:'Faltan datos para calcularlo'}</small></div><div><span>Dolor financiero al mes</span><b>${br>0?esc(fmtM(br)):'—'}</b><small>Brecha entre la meta y hoy</small></div><div><span>Si sigue igual 6 meses</span><b>${br>0?esc(fmtM(br*6)):'—'}</b><small>Brecha × 6</small></div></div>
+ <table class="ic-table" style="margin-top:10px"><tbody>${row(1,'Ventas actuales al mes',fmtM(a),g.actualVb)}${row(2,'Tiempo estable en ese nivel',e?e+' meses':'—',g.estableVb)}${row(3,'Meta deseada al mes',fmtM(m),g.metaVb)}${row(4,'Tiempo pensando en la meta',p?p+' meses':'—',g.pensandoVb)}${row(6,'Conexión emocional',g.emocion?'Respondió':'No se preguntó',g.emocion)}</tbody></table>
+ ${g.conversion?`<p class="muted" style="margin:6px 0 0">Conversión a pesos: ${esc(g.conversion)}</p>`:''}
+ ${falt.length?`<div class="box" style="margin-top:10px"><b>Preguntas del GAP para la próxima llamada</b>${falt.map(q=>`<span>${esc(q)}</span>`).join('')}</div>`:''}</div>`;
+}
 function vInfDiag(f){
  const ins=Array.isArray(f.insights)?f.insights:[];const o=f.objetivo||{};const q=f.equipo||{};
  return `${f.resumen?`<div class="sec"><h4>Resumen</h4><p>${esc(f.resumen)}</p></div>`:''}
  <div class="ab"><div><b>Punto A · hoy</b>${esc(f.hoy)}</div><div><b>Punto B · a dónde quiere llegar</b>${esc(f.meta)}</div>${f.costo?`<div><b>Si sigue igual</b>${esc(f.costo)}</div>`:''}</div>
+ ${vGap(f.gap)}
  <div class="ins3">${Object.entries(INS).map(([k,[t,c]])=>{const xs=ins.filter(x=>x.tipo===k).sort((a,b)=>(b.veces||0)-(a.veces||0));
   return `<div><h5><i style="background:${c}"></i>${t}</h5>${xs.length?`<ol>${xs.map(x=>{const vb=(Array.isArray(x.verbatims)?x.verbatims:[x.verbatims]).filter(Boolean)[0];return `<li><b>${esc(x.titulo)}</b><small>${esc(x.veces||1)} ${+x.veces===1?'vez':'veces'}${+x.impacto>0?' · ~'+esc(cop(+x.impacto))+' al mes':''}</small>${vb?`<q>${esc(vb)}</q>`:''}</li>`}).join('')}</ol>`:'<span class="muted">Nada identificado.</span>'}</div>`}).join('')}</div>
  <div class="sec"><h4>Promesa de transformación sugerida</h4><div class="promesa">${esc(o.promesa||'—')}</div>${o.porque?`<p class="muted" style="margin-top:6px">${esc(o.porque)}</p>`:''}</div>
@@ -556,8 +580,16 @@ Reglas:
 - "hoy" (punto A), "meta" (punto B) y "costo" (qué le pasa si sigue igual): 2 a 4 frases con sus palabras y sus cifras.
 - "objetivo": la promesa de transformación, específica en números: qué se mide, de cuánto a cuánto y en cuántos meses. Usa los números de la llamada. Si no dio alguno, propón uno realista para un programa de 3 a 6 meses y dilo en "porque".
 - "eco": "lideres" si quiere desarrollar a sus propios líderes, "sinestructura" si el equipo no está engranado o no hay estructura, "" si no se sabe.
+GAP FINANCIERO (el dolor en pesos). En ventas el dolor financiero es el más importante: cuantifícalo con lo que dijo el cliente, en este orden:
+1. "actual": ventas actuales promedio al MES, en pesos colombianos (pregunta guía: "¿Cuánto estás vendiendo hoy?").
+2. "estable": hace cuántos MESES vende más o menos eso ("¿Hace cuánto vendes más o menos eso?"). "4 años" = 48.
+3. "meta": a cuánto quiere escalar al MES, en pesos ("¿A cuánto te gustaría escalar?").
+4. "pensando": hace cuántos MESES está pensando llegar a esa meta sin lograrla ("¿Hace cuánto estás pensando llegar allá?").
+5. El cálculo lo hace el sistema: (meta − actual) × pensando = ingresos perdidos. No lo calcules tú.
+6. "emocion": si el vendedor preguntó algo como "¿cómo te hace sentir darte cuenta de que ya dejaste X en la mesa?", la respuesta LITERAL del cliente; si no se preguntó, "".
+Reglas del GAP: usa SOLO cifras que dijo el cliente. Si habló en unidades (ventas, clientes, contratos al mes) y dio el ticket, pásalo a pesos y explícalo en "conversion"; si habló de ventas al año, divide entre 12 y dilo en "conversion". Si una cifra no se dijo, déjala en null: no la inventes ni la estimes. Cada "…Vb" es la frase literal del cliente que sostiene esa cifra, o "". En "faltan" escribe, tal como se deben hacer en la próxima llamada, las preguntas del GAP que no se hicieron o que el cliente no respondió con un número. No crees un insight aparte para el dolor financiero: el sistema lo arma con el GAP.
 Responde SOLO con un JSON así:
-{"hoy":"","meta":"","costo":"","eco":"","insights":[{"tipo":"dolor|deseo|objecion","titulo":"","completo":"","veces":1,"impacto":null,"impNota":"","verbatims":[""]}],"objetivo":{"metrica":"","fuente":"","desde":"","hasta":"","plazo":3,"valor":null,"promesa":"","porque":""}}
+{"hoy":"","meta":"","costo":"","eco":"","gap":{"actual":null,"actualVb":"","estable":null,"estableVb":"","meta":null,"metaVb":"","pensando":null,"pensandoVb":"","conversion":"","emocion":"","faltan":[""]},"insights":[{"tipo":"dolor|deseo|objecion","titulo":"","completo":"","veces":1,"impacto":null,"impNota":"","verbatims":[""]}],"objetivo":{"metrica":"","fuente":"","desde":"","hasta":"","plazo":3,"valor":null,"promesa":"","porque":""}}
 Además del JSON anterior, agrega en el MISMO objeto estas claves:
 "resumen": 3 o 4 frases con lo más importante de la llamada,
 "equipo": {"lideres": número de líderes comerciales o null, "vendedores": número de vendedores o null},
